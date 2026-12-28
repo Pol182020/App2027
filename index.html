@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="2027">
+<meta name="theme-color" content="#1f4d3a">
+<title>2027</title>
+<style>
+:root{--verd:#1f4d3a;--verd2:#2f6b52;--clar:#f4f7f5;--text:#1b2a24;--gris:#6b7a73;--ok:#2f8f5b;--av:#d9a441}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,Helvetica,Arial,sans-serif;background:var(--clar);color:var(--text);padding-bottom:80px}
+header{background:var(--verd);color:#fff;padding:24px 18px 20px}
+header h1{font-size:22px;font-weight:600}
+header p{opacity:.85;margin-top:6px;font-size:15px}
+main{padding:16px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{font-size:16px;color:var(--verd);margin-bottom:10px}
+.tasca{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eef2ef}
+.tasca:last-child{border-bottom:none}
+.tasca input{width:24px;height:24px;accent-color:var(--verd2)}
+.tasca label{flex:1;font-size:16px}
+.tasca small{display:block;color:var(--gris);font-size:13px;margin-top:2px}
+.roda{display:flex;align-items:center;gap:18px}
+.roda svg{width:110px;height:110px}
+.roda input[type=number]{width:110px;font-size:20px;padding:8px;border:1px solid #ccd6d0;border-radius:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #dfe6e2;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:14px 4px;background:none;border:none;font-size:13px;color:var(--gris)}
+nav button.actiu{color:var(--verd);font-weight:600}
+.pantalla{display:none}
+.pantalla.actiu{display:block}
+</style>
+</head>
+<body>
+<header><h1 id="salut">Bon dia, Pol</h1><p id="dataText"></p></header>
+<main>
+<section id="avui" class="pantalla actiu">
+<div class="card"><h2>Avui</h2><div id="tasques"></div></div>
+<div class="card"><h2>Passos</h2>
+<div class="roda">
+<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#e3ebe6" stroke-width="3.5"/><circle id="cercle" cx="18" cy="18" r="15.9" fill="none" stroke="#2f6b52" stroke-width="3.5" stroke-dasharray="0 100" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg>
+<div><input id="passos" type="number" inputmode="numeric" placeholder="Passos"><p style="color:#6b7a73;margin-top:6px">Objectiu: 10.000</p></div>
+</div></div>
+</section>
+</main>
+<nav><button class="actiu">Avui</button></nav>
+<script src="app.js"></script>
+</body>
+</html>
