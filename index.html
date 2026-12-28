@@ -7,44 +7,84 @@
 <meta name="apple-mobile-web-app-title" content="2027">
 <meta name="theme-color" content="#1f4d3a">
 <title>2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--verd:#1f4d3a;--verd2:#2f6b52;--clar:#f4f7f5;--text:#1b2a24;--gris:#6b7a73;--ok:#2f8f5b;--av:#d9a441}
+:root{--verd:#1f4d3a;--verd2:#2f6b52;--clar:#f4f7f5;--text:#1b2a24;--gris:#6b7a73;--prot:#c8553d;--hidr:#d9a441;--verdura:#3f8f5b}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,Helvetica,Arial,sans-serif;background:var(--clar);color:var(--text);padding-bottom:80px}
-header{background:var(--verd);color:#fff;padding:24px 18px 20px}
-header h1{font-size:22px;font-weight:600}
-header p{opacity:.85;margin-top:6px;font-size:15px}
+body{font-family:'Inter',-apple-system,Helvetica,Arial,sans-serif;background:var(--clar);color:var(--text);padding-bottom:84px}
+header{background:var(--verd);color:#fff;padding:26px 18px 20px}
+header h1{font-size:22px;font-weight:700;letter-spacing:.3px}
+header p{opacity:.85;margin-top:6px;font-size:14px}
 main{padding:16px}
 .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.card h2{font-size:16px;color:var(--verd);margin-bottom:10px}
+.card h2{font-size:13px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--verd);margin-bottom:12px}
 .tasca{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eef2ef}
 .tasca:last-child{border-bottom:none}
 .tasca input{width:24px;height:24px;accent-color:var(--verd2)}
-.tasca label{flex:1;font-size:16px}
-.tasca small{display:block;color:var(--gris);font-size:13px;margin-top:2px}
+.tasca label{flex:1;font-size:16px;font-weight:500}
+.tasca small{display:block;color:var(--gris);font-size:13px;margin-top:2px;font-weight:400}
 .roda{display:flex;align-items:center;gap:18px}
 .roda svg{width:110px;height:110px}
-.roda input[type=number]{width:110px;font-size:20px;padding:8px;border:1px solid #ccd6d0;border-radius:8px}
+.roda input[type=number],textarea{width:100%;font-family:inherit;font-size:16px;padding:10px;border:1px solid #ccd6d0;border-radius:8px}
+textarea{min-height:70px;resize:vertical;margin-top:6px}
+.frase{font-size:19px;line-height:1.4;font-weight:500;color:var(--verd)}
+.autor{color:var(--gris);font-size:13px;margin-top:8px}
+.plat{display:flex;height:34px;border-radius:17px;overflow:hidden;margin:6px 0 12px}
+.plat div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600}
+.llegenda{font-size:14px;color:var(--text);line-height:1.6}
+.llegenda b{font-weight:700}
+.etiqueta{font-size:13px;color:var(--gris);margin-top:12px}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #dfe6e2;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;padding:14px 4px;background:none;border:none;font-size:13px;color:var(--gris)}
-nav button.actiu{color:var(--verd);font-weight:600}
+nav button{flex:1;padding:14px 4px;background:none;border:none;font-family:inherit;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--gris)}
+nav button.actiu{color:var(--verd);border-top:2px solid var(--verd)}
 .pantalla{display:none}
 .pantalla.actiu{display:block}
+.boto{display:block;width:100%;background:var(--verd);color:#fff;border:none;border-radius:10px;padding:13px;font-family:inherit;font-size:14px;font-weight:600;letter-spacing:.5px;margin-top:10px}
 </style>
 </head>
 <body>
 <header><h1 id="salut">Bon dia, Pol</h1><p id="dataText"></p></header>
 <main>
+
 <section id="avui" class="pantalla actiu">
 <div class="card"><h2>Avui</h2><div id="tasques"></div></div>
 <div class="card"><h2>Passos</h2>
 <div class="roda">
 <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#e3ebe6" stroke-width="3.5"/><circle id="cercle" cx="18" cy="18" r="15.9" fill="none" stroke="#2f6b52" stroke-width="3.5" stroke-dasharray="0 100" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg>
-<div><input id="passos" type="number" inputmode="numeric" placeholder="Passos"><p style="color:#6b7a73;margin-top:6px">Objectiu: 10.000</p></div>
+<div><input id="passos" type="number" inputmode="numeric" placeholder="Passos"><p style="color:#6b7a73;margin-top:6px;font-size:13px">Objectiu: 10.000</p></div>
 </div></div>
 </section>
+
+<section id="ment" class="pantalla">
+<div class="card"><h2>Frase del dia</h2><p class="frase" id="frase"></p><p class="autor" id="autor"></p></div>
+<div class="card"><h2>Acord del dia</h2><p class="frase" id="acord"></p>
+<p class="etiqueta">Pregunta del vespre</p><p id="pregunta" style="font-weight:500;margin-top:4px"></p>
+<textarea id="respostaPregunta" placeholder="Escriu la teva resposta"></textarea></div>
+<div class="card"><h2>Gratitud</h2><p style="font-size:14px;color:#6b7a73">Tres coses bones d'avui.</p>
+<textarea id="gratitud" placeholder="1... 2... 3..."></textarea></div>
+<div class="card"><h2>Una petita cosa que m'ha fet viure</h2><textarea id="guspira" placeholder="El pa, la cançó, la llum del matí..."></textarea></div>
+<button class="boto" id="botoDesa">Desar reflexió</button>
+</section>
+
+<section id="menjar" class="pantalla">
+<div class="card"><h2>El plat tipus</h2>
+<div class="plat"><div style="width:50%;background:var(--verdura)">Verdura</div><div style="width:25%;background:var(--prot)">Prot.</div><div style="width:25%;background:var(--hidr)">Hidr.</div></div>
+<p class="llegenda"><b>Meitat:</b> verdura o amanida.<br><b>Un quart:</b> proteïna, com una palma de pollastre.<br><b>Un quart:</b> hidrats, com un o dos punys de moniato, patata o arròs.<br>Un raig d'oli d'oliva.</p></div>
+<div class="card"><h2>Objectiu diari</h2><p class="llegenda"><b>3.000</b> calories i entre <b>125 i 140</b> grams de proteïna.</p></div>
+<div class="card"><h2>Pes setmanal</h2><p style="font-size:14px;color:#6b7a73">Cada diumenge, en dejú.</p>
+<input id="pes" type="number" step="0.1" inputmode="decimal" placeholder="Pes en kg" style="width:100%;font-size:16px;padding:10px;border:1px solid #ccd6d0;border-radius:8px;margin-top:6px">
+<button class="boto" id="botoPes">Desar pes</button>
+<p id="historialPes" class="llegenda" style="margin-top:10px"></p></div>
+</section>
+
 </main>
-<nav><button class="actiu">Avui</button></nav>
+<nav>
+<button class="actiu" data-p="avui">Avui</button>
+<button data-p="ment">Ment</button>
+<button data-p="menjar">Menjar</button>
+</nav>
 <script src="app.js"></script>
+<script src="ment.js"></script>
 </body>
 </html>
