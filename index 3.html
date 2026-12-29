@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="2027">
+<meta name="theme-color" content="#1f4d3a">
+<title>2027</title>
+<style>
+:root{--verd:#1f4d3a;--fons:#f4f6f4;--text:#1b2a24;--gris:#66756e;--linia:#e6ece8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;background:var(--fons);color:var(--text);padding-bottom:90px;line-height:1.45}
+header{background:var(--verd);color:#fff;padding:calc(env(safe-area-inset-top) + 22px) 18px 18px}
+h1{font-size:24px;font-weight:600}
+header p{opacity:.85;font-size:14px;margin-top:4px}
+main{padding:14px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px}
+h2{font-size:17px;font-weight:600;color:var(--verd);margin-bottom:8px}
+.item{border-top:1px solid var(--linia);padding:11px 0}
+.fila{display:flex;gap:12px;align-items:flex-start}
+.fila input{width:24px;height:24px;accent-color:var(--verd);flex:none}
+.fila span{flex:1;font-weight:500}
+small,.nota{display:block;color:var(--gris);font-size:13.5px;font-weight:400}
+details{margin:6px 0 0 36px;font-size:14px}
+summary{color:var(--verd);font-weight:600}
+a.video{display:inline-block;margin-top:8px;color:var(--verd);font-weight:600}
+.fig{display:block;width:100%;max-width:260px;margin:8px 0;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.item.fet .fila span{text-decoration:line-through;color:var(--gris)}
+.item.fet{background:#eaf4ee;margin:0 -8px;padding-left:8px;padding-right:8px}
+.videos{margin:4px 0 10px}
+select,input[type=number],textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd6d0;border-radius:9px;background:#fff;color:var(--text)}
+textarea{min-height:120px;margin-top:10px}
+button.boto{width:100%;background:var(--verd);color:#fff;border:0;border-radius:10px;padding:13px;font:inherit;font-weight:600;margin-top:10px}
+.pregunta{font-family:Georgia,serif;font-size:21px;line-height:1.4}
+.barra{height:10px;background:var(--linia);border-radius:5px;margin-top:10px;overflow:hidden}
+.barra div{height:100%;width:0;background:var(--verd)}
+.plat{display:block;width:180px;margin:8px auto}
+.gra{width:100%;font:inherit;font-size:16px;padding:10px;margin-top:8px;border:1px solid #cbd6d0;border-radius:9px}
+.medita{text-align:center}
+.aire{height:170px;display:flex;align-items:center;justify-content:center}
+#cercleAire{width:150px;height:150px;border-radius:50%;background:var(--verd);opacity:.8;transform:scale(.45);transition:transform 4s ease-in-out}
+#guia{font-size:19px;font-family:Georgia,serif}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid var(--linia);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:15px 2px;background:none;border:0;font:inherit;font-size:14px;color:var(--gris)}
+nav button.actiu{color:var(--verd);font-weight:700}
+section{display:none}
+section.actiu{display:block}
+</style>
+</head>
+<body>
+<header><h1 id="salut"></h1><p id="dataText"></p></header>
+<main>
+<section id="avui" class="actiu">
+<div class="card"><select id="triaDia" aria-label="Quin dia veure">
+<option value="">Avui</option><option value="1">Veure dilluns</option><option value="2">Veure dimarts</option><option value="3">Veure dimecres</option><option value="4">Veure dijous</option><option value="5">Veure divendres</option><option value="6">Veure dissabte</option><option value="0">Veure diumenge</option>
+</select></div>
+<div id="blocs"></div>
+<div class="card"><h2>Passos</h2><input id="passos" type="number" inputmode="numeric" placeholder="Passos d'avui"><div class="barra"><div id="barra"></div></div><p class="nota" id="pct"></p></div>
+</section>
+
+<section id="ment">
+<div class="card medita"><h2>Meditació</h2><p class="nota">Seu còmode i segueix el cercle: agafa aire 4 segons, treu-lo en 6.</p>
+<select id="minuts" aria-label="Durada"><option value="1">1 minut</option><option value="3" selected>3 minuts</option><option value="5">5 minuts</option></select>
+<div class="aire"><div id="cercleAire"></div></div><p id="guia" aria-live="polite">Quan vulguis.</p><button class="boto" id="medita">Començar</button></div>
+<div class="card"><p class="nota" id="font"></p><p class="pregunta" id="pregunta"></p><textarea id="resposta" placeholder="Sense pressa. Escriu el que és veritat."></textarea><button class="boto" id="desaMent">Desar</button></div>
+<div class="card"><h2>Agraïment</h2><p class="nota">Tres coses concretes d'avui. Petites també valen.</p>
+<input class="gra" id="g0" placeholder="1. Una persona"><input class="gra" id="g1" placeholder="2. Un moment"><input class="gra" id="g2" placeholder="3. Una cosa de tu"><button class="boto" id="desaGra">Desar agraïment</button></div>
+<div class="card"><h2>El que has escrit</h2><div id="historial"></div></div>
+</section>
+
+<section id="menjar">
+<div class="card"><h2>El plat</h2>
+<svg class="plat" viewBox="0 0 100 100"><path d="M50 2A48 48 0 0 0 50 98Z" fill="#3f8f5b"/><path d="M50 2A48 48 0 0 1 98 50L50 50Z" fill="#c8553d"/><path d="M98 50A48 48 0 0 1 50 98L50 50Z" fill="#d9a441"/><g fill="#fff" font-size="8" text-anchor="middle"><text x="27" y="53">Verdura</text><text x="70" y="33">Proteïna</text><text x="70" y="72">Hidrats</text></g></svg>
+<p class="nota">Proteïna: la palma de la mà. Hidrats: un o dos punys. Verdura: mig plat. Un raig d'oli.</p></div>
+<div class="card"><h2>Avui toca</h2><p id="apats"></p></div>
+<div class="card"><h2>Objectiu diari</h2><p>Unes 3.000 calories i 125 a 140 g de proteïna.</p></div>
+<div class="card"><h2>Pes</h2><p class="nota">Diumenge, en dejú.</p><input id="pes" type="number" step="0.1" inputmode="decimal" placeholder="kg"><button class="boto" id="desaPes">Desar pes</button><p id="pesos"></p></div>
+<div class="card"><h2>Còpia de seguretat</h2><button class="boto" id="exporta">Guardar còpia</button><p class="nota" style="margin:12px 0 6px">Recuperar una còpia:</p><input id="importa" type="file" accept=".json"></div>
+</section>
+</main>
+<nav><button class="actiu" data-p="avui">Avui</button><button data-p="ment">Ment</button><button data-p="menjar">Menjar</button></nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ara = new Date(), clau = iso(ara);
+const llegir = () => { try { return JSON.parse(localStorage.getItem('app2027')) || {}; } catch(e) { return {}; } };
+const desar = d => localStorage.setItem('app2027', JSON.stringify(d));
+function canvia(fn){ const d = llegir(); d[clau] = d[clau] || {fet:{},passos:0}; d[clau].fet = d[clau].fet || {}; fn(d[clau], d); desar(d); }
+
+// Figures animades. Punts: cap coll maluc colze mà colze mà genoll peu genoll peu
+function fig(frames, front, extra, hold){
+ const P = frames.map(f => { const a=f.split(' ').map(p=>p.split(',').map(Number)); return {h:a[0],n:a[1],p:a[2],e1:a[3],a1:a[4],e2:a[5],a2:a[6],k1:a[7],f1:a[8],k2:a[9],f2:a[10],m:a[11]||[(a[1][0]+a[2][0])/2,(a[1][1]+a[2][1])/2]}; });
+ const w = front?12:0, v = front?7:0;
+ const L = (q,x)=>'M'+x.join(' L');
+ const parts = {
+  cama2: q=>L(q,[[q.p[0]+v,q.p[1]],q.k2,q.f2]), brac2: q=>L(q,[[q.n[0]+w,q.n[1]+3],q.e2,q.a2]),
+  tronc: q=>'M'+q.n+' Q'+q.m+' '+q.p,
+  cama1: q=>L(q,[[q.p[0]-v,q.p[1]],q.k1,q.f1]), brac1: q=>L(q,[[q.n[0]-w,q.n[1]+3],q.e1,q.a1])
+ };
+ const seq = hold ? [0,1,1,0] : [...frames.keys(),0];
+ const anim = (att,fn)=>'<animate attributeName="'+att+'" dur="'+(hold?5:frames.length*1.1)+'s" repeatCount="indefinite"'+(hold?' keyTimes="0;0.25;0.8;1"':'')+' values="'+seq.map(i=>fn(P[i])).join(';')+'"/>';
+ const traç = (k,color,g)=>'<path d="'+parts[k](P[hold?1:0])+'" stroke="'+color+'" stroke-width="'+g+'">'+anim('d',parts[k])+'</path>';
+ const c = P[hold?1:0].h;
+ return '<svg class="fig" viewBox="0 0 200 150"><path d="M10 141H190" stroke="#cbd6d0" stroke-width="3"/>'+(extra||'')+
+  traç('cama2','#8fb5a2',10)+traç('brac2','#8fb5a2',8)+
+  (front?'<path d="'+L(0,[[P[0].n[0]-w,P[0].n[1]+3],[P[0].n[0]+w,P[0].n[1]+3]])+'" stroke="#1f4d3a" stroke-width="9"/>':'')+
+  traç('tronc','#1f4d3a',15)+traç('cama1','#2f6b52',11)+traç('brac1','#2f6b52',9)+
+  '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="11" fill="#1f4d3a" stroke="none">'+anim('cx',q=>q.h[0])+anim('cy',q=>q.h[1])+'</circle></svg>';
+}
+const PARET = '<path d="M160 20V141" stroke="#cbd6d0" stroke-width="6"/>';
+const F = {
+ salts: fig(['100,26 100,42 100,82 84,62 80,84 116,62 120,84 94,108 92,136 106,108 108,136',
+             '100,22 100,38 100,78 76,30 82,8 124,30 118,8 78,104 62,136 122,104 138,136'],1),
+ cercles: fig(['100,26 100,42 100,82 66,46 44,46 134,46 156,46 94,108 90,136 106,108 110,136',
+               '100,26 100,42 100,82 76,26 68,6 124,26 132,6 94,108 90,136 106,108 110,136',
+               '100,26 100,42 100,82 66,46 44,46 134,46 156,46 94,108 90,136 106,108 110,136',
+               '100,26 100,42 100,82 74,64 60,80 126,64 140,80 94,108 90,136 106,108 110,136'],1),
+ espatlla: fig(['100,26 100,42 100,82 84,64 82,86 116,64 118,86 94,108 90,136 106,108 110,136',
+                '100,26 100,42 100,82 106,56 134,48 112,70 98,52 94,108 90,136 106,108 110,136'],1,'',1),
+ pit: fig(['100,26 100,42 100,82 94,62 116,54 106,66 84,58 94,108 90,136 106,108 110,136',
+           '100,26 100,42 100,82 66,48 48,30 134,48 152,30 94,108 90,136 106,108 110,136'],1),
+ tronc: fig(['92,26 96,42 100,82 70,54 56,44 92,62 66,58 94,108 88,136 106,108 112,136',
+             '108,26 104,42 100,82 108,62 134,58 130,54 144,44 94,108 88,136 106,108 112,136'],1),
+ gat: fig(['48,92 62,82 120,82 62,108 62,136 70,108 70,136 120,136 154,136 128,136 162,136 91,114',
+           '50,62 62,80 120,80 62,108 62,136 70,108 70,136 120,136 154,136 128,136 162,136 91,48']),
+ nen: fig(['48,70 62,82 120,82 62,108 62,136 70,108 70,136 120,136 154,136 128,136 162,136',
+           '56,124 70,118 130,112 46,132 22,136 52,134 30,137 108,136 148,136 114,136 154,136'],0,'',1),
+ gambada: fig(['70,56 78,70 100,100 70,100 66,136 84,100 80,136 68,104 66,136 138,126 168,136',
+               '74,48 80,64 100,100 76,38 72,12 80,100 76,136 68,104 66,136 138,126 168,136']),
+ balanceig: fig(['100,24 100,40 100,82 122,52 144,56 122,52 144,56 70,100 52,120 100,110 100,138',
+                 '100,24 100,40 100,82 122,52 144,56 122,52 144,56 130,96 156,110 100,110 100,138'],0,PARET.replace(/160/g,'149')),
+ squat: fig(['100,22 100,38 100,80 104,60 108,80 104,60 108,80 100,108 100,136 106,108 106,136',
+             '82,54 88,68 118,104 66,72 42,70 68,74 46,74 82,108 96,136 88,110 104,136']),
+ pont: fig(['28,128 44,132 96,132 64,136 84,137 64,136 84,137 120,102 134,136 126,104 142,136',
+            '28,128 44,132 92,104 64,136 84,137 64,136 84,137 128,94 134,136 134,96 142,136']),
+ quad: fig(['96,24 96,40 96,82 98,62 100,84 122,52 156,56 96,110 96,138 100,110 100,138',
+            '96,24 96,40 96,82 84,66 72,89 122,52 156,56 96,112 68,90 100,110 100,138'],0,PARET,1),
+ isquio: fig(['88,24 88,40 88,82 90,62 94,82 90,62 94,82 112,96 138,108 82,110 80,138',
+              '118,46 108,58 80,88 116,82 126,100 116,82 126,100 110,98 138,108 82,112 82,138'],0,'<path d="M128 114H172V141H128Z" fill="#dfe6e2" stroke="none"/>',1),
+ bessons: fig(['104,30 102,46 92,86 128,56 156,54 128,56 156,54 108,110 106,138 78,112 64,138',
+               '124,38 118,52 98,90 138,66 156,54 138,66 156,54 128,110 118,138 74,116 50,138'],0,PARET,1)
+};
+
+const E = (id,nom,com,video,img) => ({id,nom,com,video,img});
+const AIGUA = E('aigua',"Beure un got d'aigua",'Només llevar-te, abans de res.');
+const MATI = [
+ E('salts','Saltets suaus (jumping jacks), 40 s',"Salta obrint cames i pujant braços, i torna. Suau. Si l'esquena es queixa, fes-ho sense saltar, obrint una cama cada vegada.",'',F.salts),
+ E('cercles','Cercles de braços, 30 s','Braços oberts. Fes cercles cada cop més grans, 15 s cap endavant i 15 cap enrere.','',F.cercles),
+ E('espatlla','Espatlla i braç, 20 s per costat',"Creua un braç per davant del pit i acosta'l amb l'altre. Espatlles baixes.",'',F.espatlla),
+ E('obre','Obrir i tancar el pit, 30 s','Creua els braços al davant i obre\'ls amunt i enrere. Agafa aire en obrir.','',F.pit),
+ E('tronc','Girs de tronc, 30 s','Peus quiets. Gira el pit i els braços a un costat i a l\'altre, sense forçar.','',F.tronc),
+ E('gat','Gat i vaca, 40 s','De quatre grapes. Enfonsa l\'esquena agafant aire, arrodoneix-la traient-lo.','',F.gat),
+ E('nen','Postura del nen, 30 s','Porta el cul cap als talons i estira els braços endavant. Respira a l\'esquena.','',F.nen),
+ E('gambada','Gambada amb braç amunt, 20 s per costat','Un peu endavant i l\'altre genoll enrere. Puja el braç i mira amunt.','',F.gambada),
+ E('balanceig','Balanceig de cama, 20 s per cama',"Agafat a la paret, balanceja la cama endavant i enrere sense arquejar l'esquena.",'',F.balanceig),
+ E('squat','Esquats sense pes, 10 vegades','Cul enrere com si seguessis, talons a terra, braços endavant. Puja.','',F.squat),
+ E('pont','Pont de glutis, 10 vegades','Estirat, peus a terra. Puja el maluc, aguanta un segon i baixa lent.','',F.pont)
+];
+const YT = (id,t) => ['https://www.youtube.com/watch?v='+id, t];
+const V_MATI = [YT('a246BnjHQvI','Mobilitat de tot el cos, 5 min'), YT('lq6MJkwwoNY','Rutina al despertar, 5 min'), YT('mvt7LaBgGOA','Mobilitat d\'espatlles i esquena')];
+const DESPRES = [
+ E('quad','Quàdriceps, 30 s per cama','Dret, agafa\'t a la paret. Agafa el peu per darrere i porta el taló al cul, genolls junts.',YT('NZDK4inIzy0','Vídeo de quàdriceps'),F.quad),
+ E('isq','Isquiotibials, 30 s per cama','Taló sobre un graó, cama recta. Inclina el cos endavant amb l\'esquena recta.',YT('Bre6ZmPUGCU','Vídeo de cames, abans i després de córrer'),F.isquio),
+ E('bess','Bessons, 30 s per cama','Mans a la paret, una cama enrere amb el taló a terra. Doblega el genoll de davant.',YT('k4yLrSx0880','Vídeo de bessons'),F.bessons)
+];
+// [id, nom, explicació, cerca, principal]
+const SUPERIOR = [
+ ['pit','Premsa de pit','Agafadors a l\'altura del pit. Empeny sense bloquejar els colzes i torna lent.','press de pecho en maquina tecnica',1],
+ ['rem','Remada asseguda','Pit al coixí. Porta els colzes enrere i ajunta les escàpules.','remo sentado en maquina tecnica',1],
+ ['esp','Premsa d\'espatlles','Esquena recolzada. Empeny amunt sense arquejar-la.','press de hombros en maquina tecnica',1,3],
+ ['jal','Jalón al pit','Porta la barra cap al pit, mai darrere el coll.','jalon al pecho tecnica correcta'],
+ ['bic','Bíceps en politja','Colzes enganxats al cos. Puja i baixa lent.','curl biceps en polea tecnica'],
+ ['tri','Tríceps en politja','Colzes quiets al costat. Estira els braços avall.','extension triceps polea tecnica'],
+ ['abs','Abdominals en màquina','Lent, sense estirar del coll.','abdominales en maquina tecnica']
+];
+const INFERIOR = [
+ ['prem','Premsa de cames','Peus a l\'amplada de les espatlles. No bloquegis els genolls.','prensa de piernas tecnica principiantes',1],
+ ['ext','Extensió de quàdriceps','Estira les cames sense cop i baixa lent.','extension de cuadriceps maquina tecnica'],
+ ['fem','Curl femoral','Doblega les cames cap al cul i torna lent.','curl femoral en maquina tecnica'],
+ ['abd','Abductors','Obre les cames sense impuls.','maquina abductores tecnica'],
+ ['add','Adductors','Tanca les cames de forma controlada.','maquina aductores tecnica'],
+ ['bm','Bessons en màquina','Puja fins a dalt i baixa lent.','elevacion de gemelos maquina tecnica'],
+ ['pla','Planxa, 30 s','Recolza avantbraços i puntes dels peus. Cos recte, panxa forta.','plancha abdominal tecnica']
+];
+
+function gimnas(llista, data){
+ const t = iso(data);
+ return llista.map(x => {
+  let s = x[4] ? '3 sèries de 12' : (x[0]==='bic'||x[0]==='tri'||x[0]==='abd'||x[0]==='add') ? '2 sèries de ' + (x[0][0]==='a'?15:12) : (x[0]==='pla' ? '3 sèries' : '3 sèries de ' + (x[0]==='abs'||x[0]==='bm'?15:12));
+  if (t >= '2027-03-01' && x[4]) s = t >= '2027-05-31' ? (x[5]||4)+' sèries de 6 a 10' : (x[5]||4)+' sèries de 8 a 10';
+  if ((t >= '2027-02-22' && t <= '2027-02-28') || (t >= '2027-05-24' && t <= '2027-05-30')) s = 'setmana suau: 2 sèries, 10% menys de pes';
+  return E(x[0], x[1]+': '+s, x[2]+' Descans: 90 segons.', x[3]);
+ });
+}
+function correr(data){
+ const s = Math.floor((Date.UTC(data.getFullYear(),data.getMonth(),data.getDate()) - Date.UTC(2027,0,4)) / 604800000) + 1;
+ const m = s<=2 ? '20 minuts de trot suau' : s<=4 ? '25 minuts' : s<=6 ? '30 minuts' : s===7 ? '35 minuts' : s===8 ? '20 minuts, setmana suau' : '30 a 35 minuts';
+ return E('correr','Córrer: '+m,'Has de poder parlar mentre corres. Comença i acaba caminant.');
+}
+function pla(dia, data){
+ const mati = ['Ritual del matí, 6 min', [AIGUA, ...MATI], V_MATI];
+ if (dia===1||dia===2) return [mati, ['Córrer', [correr(data)]], ['Estirar després de córrer', DESPRES]];
+ if (dia===3) return [mati, ['Descans', [E('cuina','Cuinar els tàpers','Pollastre i moniato per dijous i divendres.'), E('gos','Passejar amb els gossos','')]]];
+ if (dia===4||dia===5) return [mati, ['Gimnàs, 15:00', [E('esc','Escalfar 5 min','Bici suau o caminar ràpid.'), ...gimnas(dia===4?SUPERIOR:INFERIOR, data), E('sauna','Sauna o hidromassatge','10 minuts i beu aigua.')]]];
+ if (dia===6) return [['Dia lliure', [AIGUA, E('gos','Sortida llarga amb els gossos','Si et va bé.')]]];
+ return [['Revisió de la setmana, 21:00', [E('pesa','Pesar-te en dejú','Apunta-ho a Menjar.'), E('rev','Cinc minuts de revisió','Què ha anat bé i què canvies.')]]];
+}
+
+const enllaç = (url,t) => '<a class="video" target="_blank" rel="noopener" href="'+url+'">▶ '+t+'</a>';
+let clauVista = clau;
+function compta(){ document.querySelectorAll('#blocs .bloc').forEach(c => c.querySelector('.compta').textContent = c.querySelectorAll('input:checked').length+' de '+c.querySelectorAll('input').length+' fets'); }
+function pinta(){
+ const tria = $('triaDia').value, data = new Date(ara);
+ if (tria !== '') data.setDate(data.getDate() + ((Number(tria) - data.getDay() + 7) % 7));
+ clauVista = iso(data);
+ // Abans del 4 de gener es mostra la primera setmana
+ if (iso(data) < '2027-01-04') data.setTime(new Date(2027,0,4 + ((data.getDay()+6)%7)).getTime());
+ const fet = (llegir()[clauVista]||{}).fet || {};
+ $('blocs').innerHTML = (clau < '2027-01-04' ? '<div class="card">El físic comença el 4 de gener. Mentrestant pots provar-ho i marcar.</div>' : '') +
+  pla(data.getDay(), data).map(b => '<div class="card bloc"><h2>'+b[0]+'</h2><small class="compta"></small>' + (b[2]?'<p class="videos">'+b[2].map(v=>enllaç(v[0],v[1])).join('<br>')+'</p>':'') + b[1].map(t => {
+   const det = t.img || t.video;
+   const url = Array.isArray(t.video) ? enllaç(t.video[0],t.video[1]) : t.video ? enllaç('https://www.youtube.com/results?search_query='+encodeURIComponent(t.video),'Buscar vídeos') : '';
+   return '<div class="item'+(fet[t.id]?' fet':'')+'"><label class="fila"><input type="checkbox" data-id="'+t.id+'"'+(fet[t.id]?' checked':'')+'><span>'+t.nom+(det?'':'<small>'+t.com+'</small>')+'</span></label>' +
+   (det ? '<details><summary>Com es fa</summary>'+(t.img||'')+'<p>'+t.com+'</p>'+url+'</details>' : '') + '</div>'; }).join('') + '</div>').join('');
+ compta();
+}
+$('blocs').addEventListener('change', e => {
+ const d = llegir(), k = clauVista;
+ d[k] = d[k] || {}; d[k].fet = d[k].fet || {}; d[k].fet[e.target.dataset.id] = e.target.checked; desar(d);
+ e.target.closest('.item').classList.toggle('fet', e.target.checked); compta();
+});
+$('triaDia').addEventListener('change', pinta);
+
+const P = [
+ ["Els quatre acords", "Quina cosa has dit avui que no pensaves de veritat? Per què?"],
+ ["El monjo que va vendre el seu Ferrari", "Quin pensament t'has repetit avui? El voldries conservar?"],
+ ["Soul", "En quin moment d'avui no pensaves en res més que en el que feies?"],
+ ["Per a tu", "Què t'han ensenyat avui les jugadores, sense voler?"],
+ ["Els quatre acords", "Què t'has pres com un atac personal, i què més podia voler dir?"],
+ ["El monjo que va vendre el seu Ferrari", "A què has dedicat temps que no t'acosta a qui vols ser?"],
+ ["Soul", "Què has passat per alt perquè anaves cap a la cosa següent?"],
+ ["Per a tu", "Quin exemple has donat avui sense dir res?"],
+ ["Els quatre acords", "Quina cosa has donat per feta sense preguntar-la?"],
+ ["El monjo que va vendre el seu Ferrari", "Què estàs ajornant, i de què et protegeix ajornar-ho?"],
+ ["Soul", "Quin gust, so o llum d'avui val la pena recordar?"],
+ ["Per a tu", "A quina jugadora li cal que la miris d'una altra manera?"],
+ ["Els quatre acords", "On t'has exigit massa avui, o massa poc?"],
+ ["El monjo que va vendre el seu Ferrari", "Quin gest petit d'avui et fa més proper a qui vols ser a final d'any?"],
+ ["Soul", "Què faries encara que ningú no ho veiés mai?"],
+ ["Per a tu", "Què li diries a una jugadora que se sentís com tu avui?"],
+ ["Els quatre acords", "Quin compromís amb tu mateix has complert, encara que fos petit?"],
+ ["El monjo que va vendre el seu Ferrari", "Què has fet per costum i no perquè ho hagis triat?"],
+ ["Soul", "Quan t'has sentit viu aquesta setmana?"],
+ ["Per a tu", "Exigeixes a les teves jugadores una constància que tu no et dones?"],
+ ["Els quatre acords", "Com t'has parlat quan alguna cosa no ha sortit bé?"],
+ ["El monjo que va vendre el seu Ferrari", "Quina incomoditat has evitat, i què t'hauria donat travessar-la?"],
+ ["Soul", "Quina cosa corrent d'avui trobaries a faltar si la perdessis?"],
+ ["Per a tu", "Quina errada d'avui mereix més paciència?"],
+ ["Els quatre acords", "Quina opinió d'algú altre t'ha pesat més del compte?"],
+ ["El monjo que va vendre el seu Ferrari", "Si demà només poguessis fer bé una cosa, quina seria?"],
+ ["Soul", "Què has mirat avui de debò, sense el mòbil al mig?"],
+ ["Per a tu", "Què recordes del jugador que eres i vols recuperar?"],
+ ["Els quatre acords", "Què t'hauria estalviat preocupacions si ho haguessis preguntat?"],
+ ["El monjo que va vendre el seu Ferrari", "Què has fet avui pel teu cos, i com t'ho ha tornat?"],
+ ["Soul", "Estàs esperant arribar a algun lloc per permetre't gaudir?"],
+ ["Per a tu", "Quin entrenador et va marcar, i què en fas tu ara?"],
+ ["Els quatre acords", "Has dit que sí a alguna cosa que volies rebutjar?"],
+ ["El monjo que va vendre el seu Ferrari", "Quina por està decidint alguna cosa per tu?"],
+ ["Soul", "Què has après dels teus gossos avui?"],
+ ["Per a tu", "Has escoltat algú fins al final abans de respondre?"],
+ ["Els quatre acords", "De qui has parlat sense que hi fos, i ho repetiries davant seu?"],
+ ["El monjo que va vendre el seu Ferrari", "Quin hàbit t'agradaria que d'aquí a un any no et costés?"],
+ ["Soul", "Quina estona amb la teva parella voldries repetir?"],
+ ["Per a tu", "Què has celebrat avui, teu o d'una altra persona?"],
+ ["Els quatre acords", "Quina història t'has explicat sobre les intencions d'algú?"],
+ ["El monjo que va vendre el seu Ferrari", "Què t'omple el cap i podries deixar anar?"],
+ ["Soul", "Què et feia gaudir de petit que encara et crida?"],
+ ["Per a tu", "Quina cosa t'ha tret la paciència, i què hi havia a sota?"],
+ ["Els quatre acords", "Què vol dir, avui, fer-ho el millor que pots?"],
+ ["El monjo que va vendre el seu Ferrari", "Quan ha estat l'últim moment de silenci, i què hi has trobat?"],
+ ["Soul", "Quin moment voldries haver allargat?"],
+ ["Per a tu", "Què vols que quedi de tu quan les jugadores no recordin els partits?"],
+ ["Els quatre acords", "Quina crítica et pot servir si la separes de qui te l'ha dit?"],
+ ["El monjo que va vendre el seu Ferrari", "Per a qui has estat útil avui?"],
+ ["Soul", "Què t'ha sorprès avui?"],
+ ["Per a tu", "A qui li deus un gràcies?"],
+ ["Els quatre acords", "Què necessites demanar clarament i encara no has demanat?"],
+ ["El monjo que va vendre el seu Ferrari", "Quina excusa t'ha sonat més convincent, i era certa?"],
+ ["Soul", "Si avui fos un dia qualsevol de la teva vida, què n'hauries d'agrair?"],
+ ["Per a tu", "Com has arribat al final del dia, i què ho explica?"],
+ ["Els quatre acords", "Quina paraula teva voldries retirar, i quina repetir?"],
+ ["El monjo que va vendre el seu Ferrari", "Què faries aquesta setmana si no esperessis tenir ganes?"],
+ ["Soul", "Quina cosa fas bé sense adonar-te'n?"],
+ ["Per a tu", "Què vols fer demà una mica diferent?"]
+];
+const n = Math.floor(Date.UTC(ara.getFullYear(),ara.getMonth(),ara.getDate()) / 86400000) % P.length;
+$('font').textContent = P[n][0]; $('pregunta').textContent = P[n][1];
+function historial(){
+ const d = llegir();
+ $('historial').textContent = '';
+ Object.keys(d).filter(k => d[k] && (d[k].resposta || d[k].gracies)).sort().reverse().slice(0,10).forEach(k => {
+  const div = document.createElement('div'); div.className = 'item';
+  const s = document.createElement('small'); s.textContent = k + (d[k].resposta ? ' · ' + d[k].pregunta : '');
+  div.append(s, d[k].resposta || ''); if (d[k].gracies) { const g = document.createElement('p'); g.textContent = 'Agraït per: ' + d[k].gracies.filter(Boolean).join(' · '); div.appendChild(g); } $('historial').appendChild(div);
+ });
+ if (!$('historial').childElementCount) $('historial').textContent = 'Encara res.';
+}
+$('resposta').value = (llegir()[clau]||{}).resposta || '';
+$('desaMent').onclick = () => { canvia(d => { d.resposta = $('resposta').value; d.pregunta = P[n][1]; }); historial(); $('desaMent').textContent = 'Desat'; };
+
+const gra = [0,1,2].map(i => $('g'+i));
+gra.forEach((c,i) => c.value = ((llegir()[clau]||{}).gracies||[])[i] || '');
+$('desaGra').onclick = () => { canvia(d => d.gracies = gra.map(c => c.value.trim())); historial(); $('desaGra').textContent = 'Desat'; };
+
+let temps = [], meditant = false;
+function atura(text){
+ temps.forEach(clearTimeout); temps = []; meditant = false;
+ $('cercleAire').style.transform = 'scale(.45)'; $('guia').textContent = text; $('medita').textContent = 'Començar';
+}
+function respira(queden){
+ if (!queden) return atura("Fet. Queda't un moment quiet abans de seguir.");
+ const c = $('cercleAire');
+ c.style.transitionDuration = '4s'; c.style.transform = 'scale(1)'; $('guia').textContent = 'Agafa aire';
+ temps = [setTimeout(() => { c.style.transitionDuration = '6s'; c.style.transform = 'scale(.45)'; $('guia').textContent = 'Treu l\'aire a poc a poc'; }, 4000),
+          setTimeout(() => respira(queden-1), 10000)];
+}
+$('medita').onclick = () => {
+ if (meditant) return atura('Quan vulguis.');
+ meditant = true; $('medita').textContent = 'Aturar'; respira(Number($('minuts').value)*6);
+};
+
+const APATS = {1:'Menges a casa: civada amb plàtan, i pollastre al forn amb moniato.',2:'Menges a casa: iogurt grec amb fruita, i el plat tipus.',3:"Esmorzar a la feina, dinar a casa l'àvia. Cuina els tàpers.",4:'Tàper: pollastre, patata i amanida. Fruita abans del gimnàs.',5:'Tàper: pollastre, arròs i verdures. Fruita abans del gimnàs.',6:'Lliure, sense saltar-te àpats.',0:'Lliure, sense saltar-te àpats.'};
+$('apats').textContent = APATS[ara.getDay()];
+function pesos(){ $('pesos').innerHTML = (llegir().pesos||[]).slice(-8).reverse().map(p => p.data+': <b>'+Number(p.kg)+' kg</b>').join('<br>'); }
+$('desaPes').onclick = () => { const v = Number($('pes').value); if (!v) return; const d = llegir(); d.pesos = d.pesos||[]; d.pesos.push({data:clau,kg:v}); desar(d); $('pes').value=''; pesos(); };
+
+function passos(){ const p = Number($('passos').value)||0; $('barra').style.width = Math.min(p/100,100)+'%'; $('pct').textContent = p.toLocaleString('ca-ES')+' de 10.000'; }
+$('passos').value = (llegir()[clau]||{}).passos || '';
+$('passos').oninput = () => { canvia(d => d.passos = Number($('passos').value)||0); passos(); };
+
+$('exporta').onclick = () => {
+ const nom = 'copia-2027-'+clau+'.json', f = new File([JSON.stringify(llegir())], nom, {type:'application/json'});
+ if (navigator.canShare && navigator.canShare({files:[f]})) navigator.share({files:[f]}).catch(()=>{});
+ else { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nom; a.click(); }
+};
+$('importa').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => { try { desar(JSON.parse(t)); location.reload(); } catch(err) { alert('Aquest fitxer no és una còpia vàlida.'); } }); };
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+ document.querySelectorAll('nav button, section').forEach(x => x.classList.remove('actiu'));
+ b.classList.add('actiu'); $(b.dataset.p).classList.add('actiu'); window.scrollTo(0,0);
+});
+$('salut').textContent = (ara.getHours()<13?'Bon dia':ara.getHours()<20?'Bona tarda':'Bona nit') + ', Pol';
+$('dataText').textContent = ara.toLocaleDateString('ca-ES',{weekday:'long',day:'numeric',month:'long'});
+pinta(); passos(); pesos(); historial();
+</script>
+</body>
+</html>
